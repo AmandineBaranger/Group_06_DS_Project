@@ -6,14 +6,14 @@ At the end there is also one problem we found but did not fully fix, we prefer t
 
 ---
 
-## Flaw 1 - Jules: `None` lab results turned into missing values
+## Flaw 1 - Amandine: `None` lab results turned into missing values
 
 - **Context / File:** `01_eda_cleaning_preprocessing.ipynb`, section 2 (loading) and 3 (missing values)
 - **AI output / issue:** the first code given by the AI was a simple `pd.read_csv(path, na_values="?")`. With the default settings pandas also reads the text `None` as NaN. Then the AI said that `max_glu_serum` and `A1Cresult` had more than 80 % missing values and proposed to drop them (or fill them with the mode).
 - **How we detected it:** we did a `value_counts()` on `A1Cresult` and there was no `None` category at all, only `>8`, `Norm` and `>7`. But the UCI description says `None` means "not measured". So the missing values were created by us at loading, they were not in the file.
 - **Fix applied:** `pd.read_csv(RAW_PATH, keep_default_na=False, na_values=["?"])`. Now `A1Cresult` has 82,506 `None` that we keep as a real category (renamed `NotMeasured` in `prepare_features`). The two columns are not in the missing values chart anymore. Not measuring the HbA1c is an information about the care of the patient, so dropping it would have been a mistake.
 
-## Flaw 2 - Jules: random split of stays (same patient in train and test)
+## Flaw 2 - Amandine: random split of stays (same patient in train and test)
 
 - **Context / File:** `01_eda_cleaning_preprocessing.ipynb`, section 12
 - **AI output / issue:** for the split the AI gave `train_test_split(X, y, test_size=0.2, stratify=y, random_state=42)`. It works and the positive rate is the same in both sets, but the rows are hospital stays and not patients.
